@@ -78,6 +78,23 @@
   .dl{flex:none;min-height:42px;padding:0 14px;border-radius:8px;background:var(--y);color:var(--k);font-weight:700;font-size:14px;text-decoration:none;display:flex;align-items:center}
   .dl.off{background:#ececea;color:#a0a0a0;pointer-events:none}
 
+  /* 책 시리즈 */
+  .series{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 14px;font-size:14px;font-weight:500}
+  .series span{background:var(--k);color:var(--y);padding:4px 10px;border-radius:6px}
+  .series i{font-style:normal;color:var(--t3)}
+  .books{display:grid;gap:12px}
+  .book{border-top:5px solid var(--y)}
+  .bk-head{display:flex;justify-content:space-between;align-items:center}
+  .bk-head .lv{background:var(--y);color:var(--k);font-weight:700;font-size:13px;padding:3px 10px;border-radius:4px}
+  .bk-head .no{font-size:12px;letter-spacing:1px;color:var(--t3);font-weight:700}
+  .book h3{font-size:22px;margin:10px 0 0}
+  .bk-sub{color:var(--t2);font-size:14px;margin-bottom:8px}
+  .bk-lead{font-size:15px;margin-bottom:8px}
+  .bk-for{list-style:none;margin-bottom:4px}
+  .bk-for li{position:relative;padding-left:14px;font-size:14px;color:var(--t2)}
+  .bk-for li::before{content:"·";position:absolute;left:3px;font-weight:700}
+  @media (min-width:640px){.books{grid-template-columns:1fr 1fr}}
+
   /* 크루 표어 */
   .motto{font-size:19px;font-weight:700;color:var(--t);border-left:4px solid var(--y);padding:2px 0 2px 12px;margin:0 0 12px}
 
@@ -167,10 +184,19 @@ const CONFIG = {
     url: ""                               // 설문 링크
   },
 
-  book: {
-    pdf: "files/book_promo.pdf",
-    url: "https://litt.ly/hongikski/sale/qgbCgER"   // 리틀리 판매 링크
-  }
+  // 홍익북스 스키책 시리즈 — 크몽 링크가 생기면 kmong 칸에 넣으면 버튼이 열립니다
+  books: [
+    { level: "초중급", title: "스키 위에 서라", sub: "초중급 베이직 가이드",
+      lead: "플루그 보겐에서 베이직 패러렐까지 — '올바르게 서는 법'부터 다시 조립합니다.",
+      for: ["플루그 보겐으로는 내려오는데 아직 패러렐이 되지 않는 분", "두 스키를 모았지만 바깥 스키에 실리지 않는 '모양만 패러렐'인 분"],
+      chips: ["PDF 90쪽", "설명 영상 23편", "24,000원"],
+      litt: "https://litt.ly/hongikski/sale/EcqdAqo", kmong: "", pdf: "" },
+    { level: "중상급", title: "스키를 휘게 하라", sub: "중상급 마스터 가이드",
+      lead: "할 줄 아는 스키에서 '정확하게' 타는 스키로 — 아카데미 강의의 해설과 영상을 한 권에 담았습니다.",
+      for: ["카빙은 되는데 턴이 늘 비슷한 자리에서 멈춰 있는 분", "레슨에서 들은 말의 원리가 궁금한 분"],
+      chips: ["PDF 87쪽", "설명 영상 27편", "29,000원"],
+      litt: "https://litt.ly/hongikski/sale/qgbCgER", kmong: "", pdf: "files/book_promo.pdf" }
+  ]
 };
 </script>
 
@@ -191,6 +217,7 @@ const CONFIG = {
     <a href="#tnj">티앤제이 행사</a>
     <a href="#crew">영상 크루</a>
     <a href="#survey">설문</a>
+    <a href="#book">스키책</a>
   </div>
 </nav>
 
@@ -275,14 +302,11 @@ const CONFIG = {
 
   <!-- 책 -->
   <section id="book">
-    <span class="sec-tag">NEW 전자책</span>
-    <h2>스키를 휘게 하라</h2>
-    <p class="sub">중상급 스키어를 위한 마스터 가이드 — 아카데미 강의의 해설과 27개 영상을 함께 한 권에 담았습니다.<br>강의를 들으신 분들은 가까운 스키어 분들에게 소개해 주시면 감사하겠습니다.</p>
-    <div class="card">
-      <div class="chips"><span>PDF 전자책</span><span>A5 · 87쪽</span><span>설명 영상 QR 27개</span></div>
-      <a class="btn dark full" id="bookBtn">리틀리에서 보기</a>
-      <a class="btn ghost full" id="bookPdf" style="margin-top:8px">책 소개 PDF</a>
-    </div>
+    <span class="sec-tag">홍익북스 · 스키책 시리즈</span>
+    <h2>홍선의의 스키책 2권</h2>
+    <p class="sub">아카데미 강의를 레벨별로 나눠 해설과 설명 영상을 함께 담았습니다. 내 단계에 맞는 책부터 시작하세요.<br>강의를 들으신 분들은 가까운 스키어 분들에게 소개해 주시면 감사하겠습니다.</p>
+    <div class="series"><span>초중급 『스키 위에 서라』</span><i>→</i><span>중상급 『스키를 휘게 하라』</span></div>
+    <div class="books" id="bookList"></div>
   </section>
 
 </main>
@@ -356,8 +380,19 @@ const CONFIG = {
   $("surveyDesc").textContent = C.survey.desc;
   setLink($("surveyBtn"), C.survey.url);
 
-  setLink($("bookBtn"), C.book.url);
-  setLink($("bookPdf"), C.book.pdf);
+  $("bookList").innerHTML = C.books.map((k,i) => `
+    <div class="card book">
+      <div class="bk-head"><span class="lv">${esc(k.level)}</span><span class="no">BOOK ${i+1}</span></div>
+      <h3>${esc(k.title)}</h3>
+      <p class="bk-sub">${esc(k.sub)}</p>
+      <p class="bk-lead">${esc(k.lead)}</p>
+      <ul class="bk-for">${k.for.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
+      <div class="chips">${k.chips.map(c=>`<span>${esc(c)}</span>`).join("")}</div>
+      <a class="btn dark full" data-u="${esc(k.litt)}">리틀리에서 구매</a>
+      ${k.kmong ? `<a class="btn ghost full" style="margin-top:8px" data-u="${esc(k.kmong)}">크몽에서 구매</a>` : ""}
+      ${k.pdf ? `<a class="btn ghost full" style="margin-top:8px" data-u="${esc(k.pdf)}">책 소개 PDF</a>` : ""}
+    </div>`).join("");
+  document.querySelectorAll("#bookList [data-u]").forEach(el => setLink(el, el.dataset.u));
 })();
 </script>
 </body>
